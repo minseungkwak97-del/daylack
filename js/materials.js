@@ -44,6 +44,7 @@ export function dress(model, mats = makeMaterials()) {
 // the Rhino file keeps a spare pair of wheels floating behind the frame: hide wheel parts
 // whose centre is not within reach of the frame tubes (call after the model is placed)
 export function hideLooseWheels(parts, reach = 0.2) {
+  parts.forEach(p => p.obj.updateWorldMatrix(true, false));   // boxes are wrong until world matrices exist
   const tubes = new THREE.Box3();
   parts.forEach(p => { if (p.role === "tube") tubes.expandByObject(p.obj); });
   if (tubes.isEmpty()) return;
@@ -99,21 +100,24 @@ export function prepBag(bag) {
   return bag;
 }
 
-// Put the bag where the Rhino placeholder pack sits: same footprint centre, same base height,
-// scaled to the placeholder's height, back panel turned toward the frame tubes.
-export function fitBag(bag, parts, yaw = 0, fill = 0.92) {
+// Mount the bag exactly in the Rhino placeholder pack's slot: back panel against the frame mesh,
+// base on the lift tray, inside the compression straps. Width/height follow the slot; depth is
+// squashed to the slot so the scan's protruding shoulder straps don't push it through the frame.
+export function fitBag(bag, parts, yaw = 0, fill = [1.0, 1.0, 0.98]) {
   const pack = new THREE.Box3(), tubes = new THREE.Box3();
   parts.forEach(p => { if (p.pack) pack.expandByObject(p.obj); if (p.role === "tube") tubes.expandByObject(p.obj); });
   const pc = pack.getCenter(new THREE.Vector3()), tc = tubes.getCenter(new THREE.Vector3());
-  // which way the frame is from the pack, in the floor plane
-  const face = Math.atan2(tc.x - pc.x, tc.z - pc.z);
+  const ps = pack.getSize(new THREE.Vector3());
+  const face = Math.atan2(tc.x - pc.x, tc.z - pc.z);       // back panel (local +Z) toward the frame
   bag.rotation.set(0, face + yaw, 0);
-  bag.scale.setScalar(1); bag.position.set(0, 0, 0); bag.updateMatrixWorld(true);
-  const b0 = new THREE.Box3().setFromObject(bag);
-  const s = (pack.max.y - pack.min.y) * fill / (b0.max.y - b0.min.y);
-  bag.scale.setScalar(s); bag.updateMatrixWorld(true);
-  const b1 = new THREE.Box3().setFromObject(bag), bc = b1.getCenter(new THREE.Vector3());
-  bag.position.set(pc.x - bc.x, pack.min.y - b1.min.y, pc.z - bc.z);
+  bag.scale.set(1, 1, 1); bag.position.set(0, 0, 0); bag.updateMatrixWorld(true);
+  const n = new THREE.Box3().setFromObject(bag).getSize(new THREE.Vector3());
+  const along = Math.abs(Math.cos(face)) > 0.7;           // frame lies along world Z from the pack
+  const w = along ? ps.x : ps.z, d = along ? ps.z : ps.x, nw = along ? n.x : n.z, nd = along ? n.z : n.x;
+  bag.scale.set(w * fill[0] / nw, ps.y * fill[1] / n.y, d * fill[2] / nd);
+  bag.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(bag), bc = b.getCenter(new THREE.Vector3());
+  bag.position.set(pc.x - bc.x, pack.min.y - b.min.y, pc.z - bc.z);
   bag.updateMatrixWorld(true);
   return bag;
 }
