@@ -3,9 +3,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { dress, normalise, offset, hideLooseWheels, prepBag, fitBag } from "./materials.js?v=5";
+import { dress, normalise, offset, hideLooseWheels, prepBag, fitBag } from "./materials.js?v=8";
 
-const MODEL = "models/daylack.glb";
+const MODEL = "models/daylack.glb?v=8";
 const hero = document.getElementById("stage");
 const canvas = document.getElementById("gl");
 const label = document.getElementById("mode-label");
@@ -80,7 +80,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
     });
   });
   // scanned backpack replaces the Rhino placeholder pack (shown in height mode)
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/backpack.glb', g => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/backpack.glb?v=8', g => {
     const bag = fitBag(prepBag(g.scene), parts);
     bag.visible = mode === 'height'; scene.add(bag);
     parts.push({ obj: bag, grp: 'lift', pack: true, bag: true, home: bag.position.clone(), dir: new THREE.Vector3() });
