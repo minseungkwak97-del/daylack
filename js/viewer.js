@@ -82,7 +82,11 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
   camera.position.set(2.4, 1.4, 4.4);
   resize();
   canvas.classList.add("ready"); hero.classList.add("live");
-}, undefined, () => { /* no GLB: the fallback render stays visible */ });
+  document.getElementById('loader')?.classList.add('done');
+}, e => {
+  const bar = document.querySelector('#loader i');
+  if (bar && e.total) bar.style.transform = 'scaleX(' + (e.loaded / e.total) + ')';
+}, () => { document.getElementById('loader')?.classList.add('done'); /* no GLB: the fallback render stays */ });
 
 const LABELS = { rotate: "", height: "LIFT · 3 LEVELS", explode: "EXPLODED" };
 document.querySelectorAll(".hud-modes button").forEach(b => b.addEventListener("click", () => {
