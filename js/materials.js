@@ -88,14 +88,19 @@ export function offset(obj, home, v) {
   obj.position.copy(home).add(tmp.copy(v).applyMatrix3(inv));
 }
 
-// ── Backpack: a clean daypack built from primitives (body, base, front pocket, zips, pulls, grab handle) ──
+// ── Backpack: a clean daypack built from primitives ──
+// Form after a slim olive frame daypack (body narrowing toward the top, side compression straps),
+// kept as plain as a basic daypack: body, front pocket, zips, grab handle, small patch.
 // Local frame: base at y=0, centred in x/z, back panel facing +Z (toward the frame).
 const BAG = {
-  shell: M(0x6e7455, 0.88, 0),   // olive canvas
-  panel: M(0x4a4f3b, 0.9, 0),    // darker olive: base + pocket
-  web: M(0x26282b, 0.75, 0),     // zips, handle
+  shell: M(0x5f6a48, 0.86, 0),   // olive
+  pocket: M(0x56603f, 0.88, 0),  // slightly darker olive
+  web: M(0x25272a, 0.75, 0),     // zips, straps, handle
   pull: M(0xf2641c, 0.45, 0),    // orange pulls, same accent as the frame
 };
+const KX = 0.86, KZ = 0.9;       // top width / depth relative to the base
+const taperAt = (y, H) => 1 + (KX - 1) * Math.min(Math.max(y / H, 0), 1);
+const taperZ = (y, H) => 1 + (KZ - 1) * Math.min(Math.max(y / H, 0), 1);
 function rbox(w, h, d, r, mat) {
   const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2, h / 2, d / 2) * 0.999), mat);
   m.castShadow = m.receiveShadow = true; return m;
@@ -103,25 +108,43 @@ function rbox(w, h, d, r, mat) {
 export function makeBag(W, H, D) {
   const g = new THREE.Group(); g.name = "bag";
   const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
-  const r = D * 0.42, e = H * 0.004, t = H * 0.0075;
-  add(rbox(W, H, D, r, BAG.shell), 0, H / 2, 0);                         // main body
-  add(rbox(W * 1.01, 2 * r, D * 1.01, r, BAG.panel), 0, r * 0.98, 0);     // base bumper, same corner radius as the body
-  const pw = W * 0.7, ph = H * 0.4, pd = D * 0.26, py = H * 0.1 + ph / 2;
-  const pz = -D / 2 + pd * 0.2, pf = pz - pd / 2;                        // pocket centre / front face
-  add(rbox(pw, ph, pd, pd * 0.45, BAG.panel), 0, py, pz);                // front pocket
-  add(rbox(pw * 0.8, t * 1.6, t * 1.6, t * 0.8, BAG.web), 0, py + ph * 0.36, pf + t * 0.4); // pocket zip
-  add(rbox(W * 0.035, H * 0.075, t, t * 0.5, BAG.pull), pw * 0.28, py + ph * 0.36 - H * 0.04, pf - t * 0.2); // pocket pull
-  // main zip: up one side, over the top, down the other
-  const k = 0.7071, zz = -D * 0.04, pts = [];
-  for (const s of [-1, 1]) {
-    const side = [[W / 2 + e, H * 0.42], [W / 2 + e, H - r], [W / 2 - r + (r + e) * k, H - r + (r + e) * k], [W / 2 - r, H + e]];
-    (s < 0 ? side : side.slice().reverse()).forEach(([x, y]) => pts.push(new THREE.Vector3(s * x, y, zz)));
+  const r = Math.min(D * 0.45, W * 0.3), t = H * 0.007, e = t * 0.6;
+  // body: rounded box, tapered toward the top
+  const body = rbox(W, H, D, r, BAG.shell), pos = body.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i) + H / 2;
+    pos.setX(i, pos.getX(i) * taperAt(y, H)); pos.setZ(i, pos.getZ(i) * taperZ(y, H));
   }
-  const zip = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), 80, t, 6), BAG.web);
+  pos.needsUpdate = true; add(body, 0, H / 2, 0);   // keep the original smooth normals (taper is gentle)
+  const halfW = y => W / 2 * taperAt(y, H), front = y => -D / 2 * taperZ(y, H);
+  // front pocket (lower third), its zip and pull
+  const pw = W * 0.66, ph = H * 0.34, pd = D * 0.22, py = H * 0.07 + ph / 2;
+  const pz = front(py) + pd * 0.22, pf = pz - pd / 2;
+  const pocket = rbox(pw, ph, pd, pd * 0.48, BAG.pocket); pocket.rotation.x = -0.05; add(pocket, 0, py, pz);
+  add(rbox(pw * 0.78, t * 1.5, t * 1.5, t * 0.7, BAG.web), 0, py + ph * 0.34, pf + t * 0.5);
+  add(rbox(W * 0.03, H * 0.06, t, t * 0.5, BAG.pull), pw * 0.27, py + ph * 0.34 - H * 0.032, pf - t * 0.3);
+  // small patch on the upper front
+  const ay = H * 0.7; add(rbox(W * 0.2, H * 0.085, t * 1.2, t * 1.2, BAG.pocket), 0, ay, front(ay) - t * 0.2);
+  // main zip: up one side, over the top, down the other (follows the taper)
+  const zz = -D * 0.03, k = 0.7071, pts = [];
+  const side = [[H * 0.4, 0], [H - r, 0], [H - r + r * k, 1], [H, 2]];
+  const P = (s, [y, c]) => {
+    const hw = halfW(Math.min(y, H)), x = c === 0 ? hw + e : c === 1 ? hw - r + (r + e) * k : hw - r;
+    return new THREE.Vector3(s * x, c === 2 ? H + e : c === 1 ? y + e * k : y, zz);
+  };
+  side.forEach(p => pts.push(P(-1, p))); side.slice().reverse().forEach(p => pts.push(P(1, p)));
+  const zip = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), 90, t, 6), BAG.web);
   zip.castShadow = true; g.add(zip);
-  for (const s of [-1, 1]) add(rbox(W * 0.035, t, D * 0.13, t * 0.5, BAG.pull), s * W * 0.07, H + e + t, zz - D * 0.06); // top pulls
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(W * 0.11, t * 1.4, 8, 24, Math.PI), BAG.web);
-  handle.castShadow = true; add(handle, 0, H - D * 0.02, D * 0.2);        // grab handle near the back
+  for (const s of [-1, 1]) add(rbox(W * 0.03, t, D * 0.12, t * 0.5, BAG.pull), s * W * 0.06, H + e + t, zz - D * 0.05);
+  // side compression straps: two per side, each with a buckle
+  for (const s of [-1, 1]) for (const y of [H * 0.32, H * 0.62]) {
+    const x = s * (halfW(y) + t * 0.6), dz = D * taperZ(y, H) * 0.62;
+    add(rbox(t * 1.4, H * 0.028, dz, t * 0.6, BAG.web), x, y, -D * 0.04);
+    add(rbox(t * 2.6, H * 0.04, D * 0.07, t, BAG.web), x + s * t, y, -D * 0.22);
+  }
+  // grab handle near the back
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(W * 0.1, t * 1.5, 8, 24, Math.PI), BAG.web);
+  handle.castShadow = true; add(handle, 0, H - D * 0.03, D * 0.2);
   return g;
 }
 

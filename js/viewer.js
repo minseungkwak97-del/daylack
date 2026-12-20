@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { dress, normalise, offset, hideLooseWheels, mountBag } from "./materials.js?v=9";
+import { dress, normalise, offset, hideLooseWheels, mountBag } from "./materials.js?v=10";
 
 const MODEL = "models/daylack.glb?v=8";
 const hero = document.getElementById("stage");
