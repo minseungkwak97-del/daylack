@@ -64,3 +64,4 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
 .loader{position:absolute;right:clamp(20px,4vw,56px);bottom:32px;width:160px;font:400 10px var(--mono);letter-spacing:.18em;color:var(--mute);transition:opacity .5s}
 .loader i{display:block;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s;margin-bottom:8px}
 .loader.done{opacity:0;pointer-events:none}
+.note a{color:inherit;text-decoration:underline;text-underline-offset:2px}

@@ -85,3 +85,35 @@ export function offset(obj, home, v) {
   inv.setFromMatrix4(obj.parent.matrixWorld).invert();
   obj.position.copy(home).add(tmp.copy(v).applyMatrix3(inv));
 }
+
+// ── Backpack asset ("Backpack" by theglenster, CC BY, Sketchfab) ──
+// The scan ships unlit with baked colour; give it a lit material so it takes the scene light and shadows.
+export function prepBag(bag) {
+  bag.traverse(o => {
+    if (!o.isMesh) return;
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace;
+    o.material = new THREE.MeshStandardMaterial({ map, color: new THREE.Color(1.35, 1.35, 1.35), roughness: 0.86, metalness: 0, envMapIntensity: 0.8 });
+    o.castShadow = o.receiveShadow = true;
+  });
+  return bag;
+}
+
+// Put the bag where the Rhino placeholder pack sits: same footprint centre, same base height,
+// scaled to the placeholder's height, back panel turned toward the frame tubes.
+export function fitBag(bag, parts, yaw = 0, fill = 0.92) {
+  const pack = new THREE.Box3(), tubes = new THREE.Box3();
+  parts.forEach(p => { if (p.pack) pack.expandByObject(p.obj); if (p.role === "tube") tubes.expandByObject(p.obj); });
+  const pc = pack.getCenter(new THREE.Vector3()), tc = tubes.getCenter(new THREE.Vector3());
+  // which way the frame is from the pack, in the floor plane
+  const face = Math.atan2(tc.x - pc.x, tc.z - pc.z);
+  bag.rotation.set(0, face + yaw, 0);
+  bag.scale.setScalar(1); bag.position.set(0, 0, 0); bag.updateMatrixWorld(true);
+  const b0 = new THREE.Box3().setFromObject(bag);
+  const s = (pack.max.y - pack.min.y) * fill / (b0.max.y - b0.min.y);
+  bag.scale.setScalar(s); bag.updateMatrixWorld(true);
+  const b1 = new THREE.Box3().setFromObject(bag), bc = b1.getCenter(new THREE.Vector3());
+  bag.position.set(pc.x - bc.x, pack.min.y - b1.min.y, pc.z - bc.z);
+  bag.updateMatrixWorld(true);
+  return bag;
+}
