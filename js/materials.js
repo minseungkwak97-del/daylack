@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 // Rhino object names are tagged "<role>__<group>_<n>" at export time.
 // role: tube | steel | orange | rubber | fabric | mesh | black | cRRGGBB (pack, own colour)
@@ -87,37 +88,56 @@ export function offset(obj, home, v) {
   obj.position.copy(home).add(tmp.copy(v).applyMatrix3(inv));
 }
 
-// ── Backpack asset ("Backpack" by theglenster, CC BY, Sketchfab) ──
-// The scan ships unlit with baked colour; give it a lit material so it takes the scene light and shadows.
-export function prepBag(bag) {
-  bag.traverse(o => {
-    if (!o.isMesh) return;
-    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
-    const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace;
-    o.material = new THREE.MeshStandardMaterial({ map, color: new THREE.Color(1.35, 1.35, 1.35), roughness: 0.86, metalness: 0, envMapIntensity: 0.8 });
-    o.castShadow = o.receiveShadow = true;
-  });
-  return bag;
+// ── Backpack: a clean daypack built from primitives (body, base, front pocket, zips, pulls, grab handle) ──
+// Local frame: base at y=0, centred in x/z, back panel facing +Z (toward the frame).
+const BAG = {
+  shell: M(0x6e7455, 0.88, 0),   // olive canvas
+  panel: M(0x4a4f3b, 0.9, 0),    // darker olive: base + pocket
+  web: M(0x26282b, 0.75, 0),     // zips, handle
+  pull: M(0xf2641c, 0.45, 0),    // orange pulls, same accent as the frame
+};
+function rbox(w, h, d, r, mat) {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2, h / 2, d / 2) * 0.999), mat);
+  m.castShadow = m.receiveShadow = true; return m;
+}
+export function makeBag(W, H, D) {
+  const g = new THREE.Group(); g.name = "bag";
+  const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
+  const r = D * 0.42, e = H * 0.004, t = H * 0.0075;
+  add(rbox(W, H, D, r, BAG.shell), 0, H / 2, 0);                         // main body
+  add(rbox(W * 1.01, 2 * r, D * 1.01, r, BAG.panel), 0, r * 0.98, 0);     // base bumper, same corner radius as the body
+  const pw = W * 0.7, ph = H * 0.4, pd = D * 0.26, py = H * 0.1 + ph / 2;
+  const pz = -D / 2 + pd * 0.2, pf = pz - pd / 2;                        // pocket centre / front face
+  add(rbox(pw, ph, pd, pd * 0.45, BAG.panel), 0, py, pz);                // front pocket
+  add(rbox(pw * 0.8, t * 1.6, t * 1.6, t * 0.8, BAG.web), 0, py + ph * 0.36, pf + t * 0.4); // pocket zip
+  add(rbox(W * 0.035, H * 0.075, t, t * 0.5, BAG.pull), pw * 0.28, py + ph * 0.36 - H * 0.04, pf - t * 0.2); // pocket pull
+  // main zip: up one side, over the top, down the other
+  const k = 0.7071, zz = -D * 0.04, pts = [];
+  for (const s of [-1, 1]) {
+    const side = [[W / 2 + e, H * 0.42], [W / 2 + e, H - r], [W / 2 - r + (r + e) * k, H - r + (r + e) * k], [W / 2 - r, H + e]];
+    (s < 0 ? side : side.slice().reverse()).forEach(([x, y]) => pts.push(new THREE.Vector3(s * x, y, zz)));
+  }
+  const zip = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), 80, t, 6), BAG.web);
+  zip.castShadow = true; g.add(zip);
+  for (const s of [-1, 1]) add(rbox(W * 0.035, t, D * 0.13, t * 0.5, BAG.pull), s * W * 0.07, H + e + t, zz - D * 0.06); // top pulls
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(W * 0.11, t * 1.4, 8, 24, Math.PI), BAG.web);
+  handle.castShadow = true; add(handle, 0, H - D * 0.02, D * 0.2);        // grab handle near the back
+  return g;
 }
 
-// Mount the bag exactly in the Rhino placeholder pack's slot: back panel against the frame mesh,
-// base on the lift tray, inside the compression straps. Width/height follow the slot; depth is
-// squashed to the slot so the scan's protruding shoulder straps don't push it through the frame.
-export function fitBag(bag, parts, yaw = 0, fill = [1.0, 1.0, 0.98]) {
+// Mount the bag in the Rhino placeholder pack's slot: back panel against the frame mesh,
+// base on the lift tray, inside the compression straps.
+export function mountBag(parts, yaw = 0, fill = [0.98, 1.0, 0.96]) {
   const pack = new THREE.Box3(), tubes = new THREE.Box3();
   parts.forEach(p => { if (p.pack) pack.expandByObject(p.obj); if (p.role === "tube") tubes.expandByObject(p.obj); });
   const pc = pack.getCenter(new THREE.Vector3()), tc = tubes.getCenter(new THREE.Vector3());
   const ps = pack.getSize(new THREE.Vector3());
-  const face = Math.atan2(tc.x - pc.x, tc.z - pc.z);       // back panel (local +Z) toward the frame
+  const face = Math.atan2(tc.x - pc.x, tc.z - pc.z);       // local +Z (back) toward the frame
+  const along = Math.abs(Math.cos(face)) > 0.7;
+  const w = along ? ps.x : ps.z, d = along ? ps.z : ps.x;
+  const bag = makeBag(w * fill[0], ps.y * fill[1], d * fill[2]);
   bag.rotation.set(0, face + yaw, 0);
-  bag.scale.set(1, 1, 1); bag.position.set(0, 0, 0); bag.updateMatrixWorld(true);
-  const n = new THREE.Box3().setFromObject(bag).getSize(new THREE.Vector3());
-  const along = Math.abs(Math.cos(face)) > 0.7;           // frame lies along world Z from the pack
-  const w = along ? ps.x : ps.z, d = along ? ps.z : ps.x, nw = along ? n.x : n.z, nd = along ? n.z : n.x;
-  bag.scale.set(w * fill[0] / nw, ps.y * fill[1] / n.y, d * fill[2] / nd);
-  bag.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(bag), bc = b.getCenter(new THREE.Vector3());
-  bag.position.set(pc.x - bc.x, pack.min.y - b.min.y, pc.z - bc.z);
+  bag.position.set(pc.x, pack.min.y, pc.z);
   bag.updateMatrixWorld(true);
   return bag;
 }
