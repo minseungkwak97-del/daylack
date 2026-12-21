@@ -91,3 +91,10 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
   .trail-grips img{flex:0 0 84%;width:84%;aspect-ratio:640/1080;object-fit:cover;scroll-snap-align:start}
 }
 #detail h2,#detail .plain li,.cmf-t small,.cmf-t b{font-family:var(--sans)}#detail h2{letter-spacing:-.02em}.cmf-t small{letter-spacing:.04em}.cmf-t b{font-weight:700}
+
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px) 12px;margin-top:clamp(24px,4vw,48px)}
+.photo-grid figure{background:none;border-radius:0}
+.photo-grid img{aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.photo-grid figcaption{padding-top:8px;font-family:var(--mono);font-size:13px;color:var(--mute)}
+.photo-grid + .trail-grips{margin-top:clamp(24px,4vw,48px)}
+@media(max-width:600px){.photo-grid{grid-template-columns:1fr}}
