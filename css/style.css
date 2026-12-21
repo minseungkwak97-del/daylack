@@ -98,3 +98,8 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
 .photo-grid figcaption{padding-top:8px;font-family:var(--mono);font-size:13px;color:var(--mute)}
 .photo-grid + .trail-grips{margin-top:clamp(24px,4vw,48px)}
 @media(max-width:600px){.photo-grid{grid-template-columns:1fr}}
+
+.photo-grid.frame-pair img{aspect-ratio:831/965;object-fit:cover}
+#detail .cmf-head{align-items:center}
+#detail .cmf-head .plain{margin-top:clamp(24px,3vw,48px)}
+#orange-pocket img{aspect-ratio:1;object-fit:cover}
