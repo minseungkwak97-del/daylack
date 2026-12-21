@@ -69,7 +69,15 @@ figure img,.full img,.steps img{width:100%}
 .trail-grips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .trail-grips img{flex:0 0 84%;width:84%;aspect-ratio:640/1080;object-fit:cover;scroll-snap-align:start}
 }
-@media(max-width:440px){header.site .brand{font-size:11px;letter-spacing:.04em}header.site nav.main{font-size:10px;letter-spacing:.07em}}
+@media (max-width: 440px) {
+  header.site .brand { white-space: nowrap; font-size: 11px; letter-spacing: .04em; }
+  header.site nav.main { font-size: 10px; letter-spacing: .07em; }
+  .pager { font-size: 11px; letter-spacing: .06em; }
+}
+@media (max-width: 350px) {
+  header.site nav.main:has(.theme-toggle) { gap: 6px; }
+  header.site .brand { font-size: 10px; }
+}
 
 .day-stage .hud button:not(.on),.day-stage .scroll-cue{color:#16161a}
 .day-stage .hud button.on{color:white}
