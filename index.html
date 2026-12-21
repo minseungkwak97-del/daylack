@@ -33,6 +33,7 @@
       <div class="hud-modes" role="group" aria-label="3D 보기 모드">
         <button data-mode="rotate" class="on">회전</button>
         <button data-mode="height">높이 조절</button>
+        <button data-mode="fold">접기</button>
         <button data-mode="explode">분해</button>
       </div>
       <span class="hint" id="mode-label"></span><span class="hint">DRAG · SCROLL</span>
@@ -72,11 +73,11 @@
   <section class="block" id="function">
     <div class="wrap">
       <div class="label reveal">03 · Key Function</div>
-      <h2 class="reveal">Lift it. Roll it. Sit.</h2>
+      <h2 class="reveal">Lift it. Roll it. Fold it.</h2>
       <div class="fn reveal">
-        <figure class="gif" data-src="gif/height.gif?v=11"><img src="img/low.jpg" alt="높이 조절 애니메이션" loading="lazy"><figcaption><b>A</b> 높이 3단 조절</figcaption></figure>
-        <figure class="gif" data-src="gif/wheels.gif?v=11"><img src="img/cart.jpg" alt="바퀴 모드 애니메이션" loading="lazy"><figcaption><b>B</b> 바퀴 장착</figcaption></figure>
-        <figure class="gif" data-src="gif/fold.gif?v=1"><img src="img/fold.jpg" alt="의자를 접어 레일을 따라 올리는 애니메이션" loading="lazy"><figcaption><b>C</b> 접어서 4단 리프트</figcaption></figure>
+        <figure class="gif" data-src="gif/height.gif?v=12"><img src="img/low.jpg" alt="높이 조절 애니메이션" loading="lazy"><figcaption><b>A</b> 높이 3단 조절</figcaption></figure>
+        <figure class="gif" data-src="gif/wheels.gif?v=12"><img src="img/cart.jpg" alt="바퀴 모드 애니메이션" loading="lazy"><figcaption><b>B</b> 바퀴 장착</figcaption></figure>
+        <figure class="gif" data-src="gif/fold.gif?v=2"><img src="img/fold.jpg" alt="의자를 접어 레일을 따라 올리는 애니메이션" loading="lazy"><figcaption><b>C</b> 접어서 4단 리프트</figcaption></figure>
       </div>
     </div>
   </section>
@@ -87,7 +88,7 @@
       <div class="label reveal">04 · In Use</div>
       <h2 class="reveal">On the trail</h2>
       <figure class="full reveal"><img src="img/wheels.jpg" alt="DayLack을 메고 산길을 오르는 모습" loading="lazy"></figure>
-      <div class="g2 reveal"><img src="img/move.jpg" alt="DayLack을 굴리며 걷는 모습" loading="lazy"><img src="img/seat.jpg" alt="DayLack에 앉아 쉬는 모습" loading="lazy"></div>
+      <div class="g2 reveal"><img src="img/move.jpg" alt="접은 상태로 바퀴를 달아 끄는 모습" loading="lazy"><img src="img/seat.jpg" alt="DayLack에 앉아 쉬는 모습" loading="lazy"></div>
     </div>
   </section>
 
@@ -148,6 +149,6 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="js/main.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="js/viewer.js?v=11"></script>
+<script type="module" src="js/viewer.js?v=12"></script>
 </body>
 </html>

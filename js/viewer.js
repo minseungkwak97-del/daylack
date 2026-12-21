@@ -3,9 +3,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { dress, normalise, offset, hideLooseWheels } from "./materials.js?v=10";
+import { visibleBox, offset } from "./materials.js?v=10";
+import { rigAF21, railLean } from "./af21.js?v=1";
 
-const MODEL = "models/daylack.glb?v=8";
+const MODEL = "models/af21.glb?v=1";
 const hero = document.getElementById("stage");
 const canvas = document.getElementById("gl");
 const label = document.getElementById("mode-label");
@@ -29,18 +30,18 @@ Object.assign(controls, { enableDamping: true, dampingFactor: 0.07, enableZoom: 
 const key = new THREE.DirectionalLight(0xffffff, 2.4);
 key.position.set(3, 5, 4); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03;
-Object.assign(key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1 });
+Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1.5 });
 const rim = new THREE.DirectionalLight(0xdfe3ff, 1.2); rim.position.set(-4, 3, -3);
 scene.add(key, rim, new THREE.HemisphereLight(0xeef0ff, 0x9a9ab8, 0.55));
 
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.18 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-let model, parts = [], mode = "rotate", ex = 0, exT = 0, liftY = 0, hT = 0, step = 0.5;
+let model, rig, parts = [], mode = "rotate", ex = 0, exT = 0, fk = 0, fkT = 0, h = 0, hT = 0;
 const v = new THREE.Vector3();
 
 function frame(k = 1) {
-  const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const box = visibleBox(model), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const r = Math.max(size.y, size.x * 1.2) * 0.5;
   const d = (r / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.3 * k;
   const dir = camera.position.clone().sub(controls.target).normalize();
@@ -49,37 +50,36 @@ function frame(k = 1) {
   controls.update();
 }
 function resize() {
-  const w = hero.clientWidth, h = hero.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
-  if (model) frame(w / h < 0.9 ? 1.45 : 1);
+  const w = hero.clientWidth, hh = hero.clientHeight;
+  renderer.setSize(w, hh, false);
+  camera.aspect = w / hh; camera.updateProjectionMatrix();
+  if (model) frame(w / hh < 0.9 ? 1.45 : 1);
 }
 
 new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
   model = gltf.scene;
-  const meshes = dress(model);
-  meshes.forEach(m => { if (m.pack) m.obj.visible = false; });
-  hideLooseWheels(meshes);
-  const s = normalise(model);
-  step = 0.56 * s;                         // one lift notch = 560 mm in the Rhino model
+  rig = rigAF21(model);
+  // stand on the floor, 2 units tall
+  let box = visibleBox(model); const s = 2 / (box.max.y - box.min.y);
+  model.scale.setScalar(s); box = visibleBox(model);
+  model.position.sub(new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2));
+  model.updateMatrixWorld(true);
   scene.add(model);
-  // exploded view: bucket meshes into coarse spatial cells and push each cell out from the centre
-  const c = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3()), cells = new Map();
-  meshes.forEach(m => {
-    const b = new THREE.Box3().setFromObject(m.obj).getCenter(new THREE.Vector3());
+  // exploded view: bucket parts into coarse spatial cells and push each cell out from the centre
+  const c = visibleBox(model).getCenter(new THREE.Vector3()), cells = new Map();
+  rig.tagged.forEach(o => {
+    const b = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
     const k = [b.x, b.y, b.z].map(x => Math.round(x / 0.3)).join();
     if (!cells.has(k)) cells.set(k, { sum: new THREE.Vector3(), n: 0, items: [] });
-    const cell = cells.get(k); cell.sum.add(b); cell.n++; cell.items.push(m);
+    const cell = cells.get(k); cell.sum.add(b); cell.n++; cell.items.push(o);
   });
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   cells.forEach(cell => {
     const d = cell.sum.divideScalar(cell.n).sub(c); d.y *= 0.45; if (d.lengthSq() < 1e-6) d.set(0, 0, 1);
     d.normalize().multiplyScalar(0.2 + rnd() * 0.14);
-    cell.items.forEach(m => {
-      parts.push({ ...m, home: m.obj.position.clone(), dir: d });
-    });
+    cell.items.forEach(o => parts.push({ obj: o, dir: d }));
   });
-  camera.position.set(2.4, 1.4, 4.4);
+  camera.position.set(-3.4, 1.4, 2.4);
   resize();
   canvas.classList.add("ready"); hero.classList.add("live");
   document.getElementById('loader')?.classList.add('done');
@@ -88,23 +88,24 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
   if (bar && e.total) bar.style.transform = 'scaleX(' + (e.loaded / e.total) + ')';
 }, () => { document.getElementById('loader')?.classList.add('done'); /* no GLB: the fallback render stays */ });
 
-const LABELS = { rotate: "", height: "LIFT · 3 LEVELS", explode: "EXPLODED" };
+const LABELS = { rotate: "", height: "LIFT · 3 LEVELS", fold: "FOLD · 4-NOTCH LIFT", explode: "EXPLODED" };
 document.querySelectorAll(".hud-modes button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".hud-modes button").forEach(x => x.classList.toggle("on", x === b));
   mode = b.dataset.mode; hT = 0;
   exT = mode === "explode" ? 1 : 0;
+  fkT = mode === "fold" ? 1 : 0;
   controls.autoRotate = !reduce && mode !== "explode";
-  parts.forEach(p => { if (p.pack) p.obj.visible = false; });
   if (label) label.textContent = LABELS[mode];
 }));
 
-// lift cycle in notches below the top position: -2 → -1 → 0 → back to -2 (eased, with holds)
 const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-function liftAt(t) {
-  const seq = [-2, -1, 0, -2], seg = 1.7, i = Math.floor(t / seg) % (seq.length - 1), f = (t % seg) / seg;
-  const k = ease(Math.min(1, Math.max(0, (f - 0.35) / 0.65)));   // hold, then move
+// cycle through stops with a hold at each: returns a fractional stop index
+function cycle(t, seq, seg = 1.7) {
+  const i = Math.floor(t / seg) % (seq.length - 1), f = (t % seg) / seg;
+  const k = ease(Math.min(1, Math.max(0, (f - 0.35) / 0.65)));
   return seq[i] + (seq[i + 1] - seq[i]) * k;
 }
+const H3 = [0, 0.3, 0.9];   // carriage stops (m, model units)
 
 addEventListener("resize", resize); resize();
 let visible = true;
@@ -113,13 +114,21 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!visible || !model) return;
-  ex += (exT - ex) * (1 - Math.exp(-dt * 5));
-  if (mode === "height") { hT += dt; liftY = liftAt(hT) * step; }
-  else liftY += (0 - liftY) * (1 - Math.exp(-dt * 5));
+  const lerp = (a, b) => a + (b - a) * (1 - Math.exp(-dt * 5));
+  ex = lerp(ex, exT); fk = lerp(fk, fkT);
+  rig.fold(fk);
+  if (mode === "height") {
+    hT += dt; const n = cycle(hT, [0, 1, 2, 0]), i = Math.min(1, Math.floor(n));
+    h = H3[i] + (H3[i + 1] - H3[i]) * (n - i); rig.raise(h);
+  } else if (mode === "fold" && fk > 0.97) {
+    hT += dt; const n = cycle(hT, [0, 1, 2, 3, 0], 1.4);
+    h = 0.3 * n; rig.raise(h, -railLean(n));
+  } else { h = lerp(h, 0); rig.raise(h); }
+  // explode on top of the rig pose (lo / up cuffs already got their fold offset from rig.fold)
   for (const p of parts) {
-    v.copy(p.dir).multiplyScalar(ex);
-    if (p.grp === "lift") v.y += liftY;
-    offset(p.obj, p.home, v);
+    const g = p.obj.userData.grp;
+    if (g === "lo" || g === "up") { if (ex > 1e-3) p.obj.position.add(v.copy(p.dir).multiplyScalar(ex).applyMatrix3(new THREE.Matrix3().setFromMatrix4(p.obj.parent.matrixWorld).invert())); }
+    else { v.copy(p.dir).multiplyScalar(ex); offset(p.obj, rig.homes.get(p.obj), v); }
   }
   controls.update();
   renderer.render(scene, camera);
