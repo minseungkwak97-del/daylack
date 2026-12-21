@@ -103,3 +103,32 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
 #detail .cmf-head{align-items:center}
 #detail .cmf-head .plain{margin-top:clamp(24px,3vw,48px)}
 #orange-pocket img{aspect-ratio:1;object-fit:cover}
+
+/* Portfolio navigation */
+header.site{z-index:50;padding:20px clamp(20px,5vw,72px) 20px clamp(20px,6vw,108px);mix-blend-mode:normal;color:var(--ink);background:linear-gradient(var(--bg),transparent);font-family:"Work Sans",system-ui,sans-serif}
+header.site .brand{font-size:14px;font-weight:700;white-space:nowrap}
+header.site nav.main{display:flex;align-items:center;gap:clamp(18px,3vw,40px);font-size:13px;font-weight:500;letter-spacing:.16em}
+nav.main a{position:relative;padding:4px 0;color:var(--mute)}
+nav.main a:hover,nav.main a[aria-current="page"]{color:var(--ink)}
+nav.main a::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;opacity:0;transition:opacity .2s}
+nav.main a:hover::before,nav.main a[aria-current="page"]::before{opacity:1}
+.theme-toggle{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid transparent;border-radius:50%;padding:0;margin-inline-start:-8px;background:transparent;color:inherit;cursor:pointer}
+.theme-toggle svg{grid-area:1/1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.theme-sun,[data-theme="dark"] .theme-moon{visibility:hidden}
+[data-theme="dark"] .theme-sun{visibility:visible}
+.theme-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(hover:hover){.theme-toggle:hover{border-color:currentColor}}
+@media(max-width:600px){
+  header.site{padding:12px}
+  header.site .brand{font-size:clamp(9px,2.7vw,12px);letter-spacing:.09em}
+  header.site nav.main{gap:clamp(7px,2vw,12px);font-size:clamp(9px,2.6vw,11px);letter-spacing:.08em}
+  nav.main a::before{position:absolute;left:50%;bottom:0;width:4px;height:4px;margin:0}
+  .theme-toggle{width:30px;height:36px;margin-inline-start:0}
+}
+[data-theme="dark"]{--bg:#0d0d0f;--band:#18181d;--ink:#f5f5f6;--mute:#b8b8c1;color-scheme:dark}
+[data-theme="dark"] .block p,[data-theme="dark"] .steps figcaption,[data-theme="dark"] .gif figcaption{color:var(--ink)}
+[data-theme="dark"] .steps figure,[data-theme="dark"] .gif figcaption{background:var(--band)}
+[data-theme="dark"] .plain,[data-theme="dark"] .plain li,[data-theme="dark"] footer.site{border-color:#383840}
+[data-theme="dark"] .hero-title,[data-theme="dark"] .scroll-cue,[data-theme="dark"] .hud button{color:#16161a}
+[data-theme="dark"] .hud button.on{background:#16161a;color:#fff}
+[data-theme="dark"] .hero .eyebrow,[data-theme="dark"] .hud .hint,[data-theme="dark"] .hero .loader{color:#494951}
