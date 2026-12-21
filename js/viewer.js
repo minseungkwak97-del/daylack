@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { dress, normalise, offset, hideLooseWheels, mountBag } from "./materials.js?v=10";
+import { dress, normalise, offset, hideLooseWheels } from "./materials.js?v=10";
 
 const MODEL = "models/daylack.glb?v=8";
 const hero = document.getElementById("stage");
@@ -79,10 +79,6 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
       parts.push({ ...m, home: m.obj.position.clone(), dir: d });
     });
   });
-  // clean primitive daypack in the placeholder pack's slot (shown in height mode)
-  { const bag = mountBag(parts);
-    bag.visible = mode === 'height'; scene.add(bag);
-    parts.push({ obj: bag, grp: 'lift', pack: true, bag: true, home: bag.position.clone(), dir: new THREE.Vector3() }); }
   camera.position.set(2.4, 1.4, 4.4);
   resize();
   canvas.classList.add("ready"); hero.classList.add("live");
@@ -98,7 +94,7 @@ document.querySelectorAll(".hud-modes button").forEach(b => b.addEventListener("
   mode = b.dataset.mode; hT = 0;
   exT = mode === "explode" ? 1 : 0;
   controls.autoRotate = !reduce && mode !== "explode";
-  parts.forEach(p => { if (p.pack) p.obj.visible = p.bag ? mode === 'height' : false; });
+  parts.forEach(p => { if (p.pack) p.obj.visible = false; });
   if (label) label.textContent = LABELS[mode];
 }));
 
