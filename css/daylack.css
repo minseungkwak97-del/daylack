@@ -73,3 +73,6 @@ figure img,.full img,.steps img{width:100%}
 
 .day-stage .hud button:not(.on),.day-stage .scroll-cue{color:#16161a}
 .day-stage .hud button.on{color:white}
+
+.photo-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.photo-grid.g3 img{aspect-ratio:4/5}
+@media(max-width:600px){.photo-grid.g3{grid-template-columns:1fr}}
