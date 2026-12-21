@@ -69,3 +69,17 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
 .logo-board{margin-top:36px;aspect-ratio:16/7;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#b9bcd6,#dfe1ee)}
 .logo-board img{width:min(56%,640px);height:auto}
 .conds h3{margin:6px 0 0}
+
+/* 06 CMF board */
+.cmf-head{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:end;margin-bottom:clamp(32px,4vw,56px)}
+.cmf-head h2{margin-bottom:16px}.cmf-head .plain{margin-top:0}
+.cmf-board{border-radius:6px;overflow:hidden;background:#111114;color:#fff}
+.cmf-bar{display:flex;align-items:center;justify-content:center;gap:16px;height:clamp(84px,9vw,140px);font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--acc)}
+.cmf-bar img{height:clamp(22px,2.2vw,32px);width:auto}
+.cmf-t{position:relative;background:#222 center/cover no-repeat;padding:clamp(16px,2.2vw,28px);min-height:clamp(200px,24vw,340px)}
+.cmf-t.main{min-height:clamp(240px,30vw,500px)}
+.cmf-t small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--acc)}
+.cmf-t.acc small{color:#fff;opacity:.85}
+.cmf-t b{display:block;font-family:var(--mono);font-size:clamp(12px,1.1vw,15px);letter-spacing:.02em;margin-top:6px}
+.cmf-row{display:grid;grid-template-columns:2fr 1fr 1fr}
+@media(max-width:820px){.cmf-head{grid-template-columns:1fr}.cmf-row{grid-template-columns:1fr 1fr}.cmf-row>:first-child{grid-column:1/-1}}
