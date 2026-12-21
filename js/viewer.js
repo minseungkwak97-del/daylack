@@ -24,6 +24,8 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
 const controls = new OrbitControls(camera, canvas);
+// OrbitControls sets inline touch-action:none during setup.
+canvas.style.touchAction = 'pan-y pinch-zoom';
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.07, enableZoom: false, enablePan: false,
   minPolarAngle: 0.6, maxPolarAngle: 1.62, autoRotate: !reduce, autoRotateSpeed: 0.8 });
 
