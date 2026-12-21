@@ -1,9 +1,7 @@
 :root{--mono:"Work Sans","Noto Sans KR",sans-serif;--acc:var(--accent-text);--ink:#16161a}
 .day-stage{position:relative;height:100svh;min-height:560px;background:radial-gradient(120% 90% at 50% 40%,#ececf6 0%,#c9c9dc 100%);overflow:hidden}
-.day-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .8s}
-.day-stage canvas.ready{opacity:1}.day-stage canvas:active{cursor:grabbing}
-.hero-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s}
-.day-stage.live .hero-fallback{opacity:0;pointer-events:none}
+.day-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.day-stage canvas:active{cursor:grabbing}
 .hero-title{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(54px,8vh,90px);color:var(--ink);pointer-events:none;max-width:60ch}
 .day-stage h1{font-family:var(--mono);font-weight:700;font-size:clamp(56px,11vw,160px);line-height:.95;letter-spacing:-.04em;margin:10px 0 12px}
 .day-stage h1 i{font-style:normal;color:var(--acc)}
@@ -23,7 +21,7 @@
 .steps .wide{grid-column:1/-1}
 .loader{position:absolute;right:clamp(20px,4vw,56px);bottom:32px;width:160px;font:400 10px var(--mono);letter-spacing:.18em;color:var(--mute);transition:opacity .5s}
 .loader i{display:block;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s;margin-bottom:8px}
-.loader.done{opacity:0;pointer-events:none}
+.loader.done{display:none}
 .day-stage h1 .logo{display:block;height:clamp(38px,4.5vw,78px);width:auto}
 .logo-board{margin-top:36px;aspect-ratio:16/7;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#b9bcd6,#dfe1ee)}
 .logo-board img{width:min(56%,640px);height:auto}

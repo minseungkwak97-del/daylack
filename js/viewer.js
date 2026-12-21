@@ -81,12 +81,13 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
   });
   camera.position.set(-3.4, 1.4, 2.4);
   resize();
-  canvas.classList.add("ready"); hero.classList.add("live");
+  renderer.render(scene, camera);
+  hero.classList.add("live");
   document.getElementById('loader')?.classList.add('done');
 }, e => {
   const bar = document.querySelector('#loader i');
   if (bar && e.total) bar.style.transform = 'scaleX(' + (e.loaded / e.total) + ')';
-}, () => { document.getElementById('loader')?.classList.add('done'); /* no GLB: the fallback render stays */ });
+}, () => { document.getElementById("loader").textContent = "3D 모델을 불러오지 못했습니다. 페이지를 새로고침해 주세요."; });
 
 const LABELS = { rotate: "", height: "LIFT · 3 LEVELS", fold: "FOLD · 4-NOTCH LIFT", explode: "EXPLODED" };
 document.querySelectorAll(".hud-modes button").forEach(b => b.addEventListener("click", () => {

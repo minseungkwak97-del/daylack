@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="preload" href="models/af21.glb?v=1" as="fetch" crossorigin="anonymous" fetchpriority="high">
+<link rel="modulepreload" href="js/viewer.js?v=13">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
 <title>DayLack · Adjustable Backpack Frame</title>
 <meta name="description" content="DayLack: 평소 쓰던 백팩을 그대로 올려 높이를 조절하고, 바퀴로 굴리고, 앉을 수도 있는 백팩 프레임 콘셉트.">
 <meta property="og:title" content="DayLack · Product Design">
@@ -18,7 +22,7 @@
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("m-pre");
 setTimeout(function(){if(!window.__motionReady)document.documentElement.classList.remove("m-pre")},4000)}
 </script>
-<link rel="stylesheet" href="css/daylack.css?v=1">
+<link rel="stylesheet" href="css/daylack.css?v=2">
 </head>
 <body class="zmo-page">
 <header class="site">
@@ -34,8 +38,7 @@ setTimeout(function(){if(!window.__motionReady)document.documentElement.classLis
   <!-- HERO · 3D -->
   <section class="day-stage" id="stage">
     <canvas id="gl" aria-label="DayLack 3D 모델 — 드래그하면 회전합니다"></canvas>
-    <img class="hero-fallback" src="img/product.jpg" alt="DayLack 프레임 제품 컷">
-    <div class="loader" id="loader" aria-hidden="true"><i></i><span>LOADING 3D</span></div>
+    <div class="loader" id="loader" role="status"><i></i><span>LOADING 3D</span></div>
     <div class="hero-title">
       <span class="eyebrow">Product Design · Final</span>
       <h1><img class="logo" src="img/logo.svg" alt="DayLack"></h1>
@@ -52,6 +55,11 @@ setTimeout(function(){if(!window.__motionReady)document.documentElement.classLis
     </div>
     <a class="scroll-cue" href="#problem" aria-label="아래로">↓</a>
   </section>
+  <script>
+    import("./js/viewer.js?v=13").catch(() => {
+      document.getElementById("loader").textContent = "3D 모델을 열 수 없습니다. 페이지를 새로고침해 주세요.";
+    });
+  </script>
 
   <!-- 01 PROBLEM -->
   <section class="block" id="problem">
@@ -219,7 +227,5 @@ setTimeout(function(){if(!window.__motionReady)document.documentElement.classLis
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="js/motion.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="js/viewer.js?v=12"></script>
 </body>
 </html>
