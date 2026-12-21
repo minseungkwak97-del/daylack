@@ -83,3 +83,10 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
 .cmf-t b{display:block;font-family:var(--mono);font-size:clamp(12px,1.1vw,15px);letter-spacing:.02em;margin-top:6px}
 .cmf-row{display:grid;grid-template-columns:2fr 1fr 1fr}
 @media(max-width:820px){.cmf-head{grid-template-columns:1fr}.cmf-row{grid-template-columns:1fr 1fr}.cmf-row>:first-child{grid-column:1/-1}}
+
+.trail-grips{display:grid;grid-template-columns:640fr 631fr 649fr;margin-top:12px}
+.trail-grips img{min-width:0}
+@media(max-width:660px){
+  .trail-grips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+  .trail-grips img{flex:0 0 84%;width:84%;aspect-ratio:640/1080;object-fit:cover;scroll-snap-align:start}
+}
