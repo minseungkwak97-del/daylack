@@ -90,3 +90,4 @@ footer.site{display:flex;justify-content:space-between;padding:26px clamp(20px,4
   .trail-grips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
   .trail-grips img{flex:0 0 84%;width:84%;aspect-ratio:640/1080;object-fit:cover;scroll-snap-align:start}
 }
+#detail h2,#detail .plain li,.cmf-t small,.cmf-t b{font-family:var(--sans)}#detail h2{letter-spacing:-.02em}.cmf-t small{letter-spacing:.04em}.cmf-t b{font-weight:700}
