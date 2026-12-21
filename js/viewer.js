@@ -51,11 +51,60 @@ function frame(k = 1) {
   camera.position.copy(c).addScaledVector(dir, d);
   controls.update();
 }
+// Reserve the space between the navigation and the title for the mobile model.
+const title = hero.querySelector(".hero-title");
+const header = document.querySelector("header.site");
+const compact = matchMedia("(max-width: 820px), (max-height: 520px) and (max-width: 960px)");
+const view = new THREE.Matrix4(), bounds = new THREE.Box3(), partBox = new THREE.Box3();
+let viewport, zoom;
+
+function fitMobile(dt) {
+  if (!viewport) return;
+  const { width, height, top, bottom } = viewport;
+  camera.updateMatrixWorld();
+  model.updateMatrixWorld();
+  bounds.makeEmpty();
+  // Project each visible part separately so moving the seat or exploding the
+  // assembly cannot push a handle or shoulder strap outside the safe area.
+  model.traverseVisible(o => {
+    if (!o.isMesh) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    view.multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld);
+    partBox.copy(o.geometry.boundingBox).applyMatrix4(view);
+    const { min, max } = partBox;
+    for (let i = 0; i < 2; i++) {
+      const depth = i ? -max.z : -min.z;
+      bounds.expandByPoint(v.set(min.x / depth, min.y / depth, 0));
+      bounds.expandByPoint(v.set(max.x / depth, max.y / depth, 0));
+    }
+  });
+  if (bounds.isEmpty()) return;
+  const size = bounds.getSize(v);
+  const fit = Math.min(width * .88 / size.x, (bottom - top) / size.y);
+  // Pull back immediately for clearance, ease in when the silhouette narrows.
+  zoom = zoom == null ? fit : Math.min(fit, THREE.MathUtils.damp(zoom, fit, 3, dt));
+  const center = bounds.getCenter(v);
+  camera.zoom = 2 * zoom * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+  camera.updateProjectionMatrix();
+  const projection = camera.projectionMatrix;
+  projection.elements[8] = 2 * zoom * center.x / width;
+  projection.elements[9] = (2 * zoom * center.y + top + bottom) / height - 1;
+  camera.projectionMatrixInverse.copy(projection).invert();
+}
+
 function resize() {
   const w = hero.clientWidth, hh = hero.clientHeight;
   renderer.setSize(w, hh, false);
+  viewport = compact.matches ? {
+    width: w, height: hh,
+    top: header.offsetHeight + 14,
+    bottom: title.offsetTop - 28
+  } : null;
+  if (viewport) canvas.style.setProperty('--title-top', title.offsetTop + 'px');
+  zoom = null;
+  camera.zoom = 1;
   camera.aspect = w / hh; camera.updateProjectionMatrix();
-  if (model) frame(w / hh < 0.9 ? 1.45 : 1);
+  if (model) { frame(w / hh < 0.9 ? 1.45 : 1); fitMobile(0); }
 }
 
 new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, gltf => {
@@ -110,6 +159,8 @@ function cycle(t, seq, seg = 1.7) {
 }
 const H3 = [0, 0.3, 0.9];   // carriage stops (m, model units)
 
+const layoutObserver = new ResizeObserver(resize);
+[hero, header, title].forEach(el => layoutObserver.observe(el));
 addEventListener("resize", resize); resize();
 let visible = true;
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
@@ -134,5 +185,6 @@ renderer.setAnimationLoop(() => {
     else { v.copy(p.dir).multiplyScalar(ex); offset(p.obj, rig.homes.get(p.obj), v); }
   }
   controls.update();
+  fitMobile(dt);
   renderer.render(scene, camera);
 });
