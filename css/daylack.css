@@ -1,0 +1,77 @@
+:root{--mono:"Work Sans","Noto Sans KR",sans-serif;--acc:var(--accent-text);--ink:#16161a}
+.day-stage{position:relative;height:100svh;min-height:560px;background:radial-gradient(120% 90% at 50% 40%,#ececf6 0%,#c9c9dc 100%);overflow:hidden}
+.day-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .8s}
+.day-stage canvas.ready{opacity:1}.day-stage canvas:active{cursor:grabbing}
+.hero-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s}
+.day-stage.live .hero-fallback{opacity:0;pointer-events:none}
+.hero-title{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(54px,8vh,90px);color:var(--ink);pointer-events:none;max-width:60ch}
+.day-stage h1{font-family:var(--mono);font-weight:700;font-size:clamp(56px,11vw,160px);line-height:.95;letter-spacing:-.04em;margin:10px 0 12px}
+.day-stage h1 i{font-style:normal;color:var(--acc)}
+.hero-title p{font-size:clamp(15px,1.4vw,19px);color:#34343c}
+.hud{position:absolute;right:clamp(20px,4vw,56px);bottom:28px;display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+.hud-modes{display:flex;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);border-radius:999px;padding:4px}
+.hud button{font:inherit;letter-spacing:inherit;border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;color:var(--ink);transition:background .25s,color .25s}
+.hud button.on{background:var(--ink);color:#fff}
+.hud .hint{color:var(--mute)}
+.day-stage:not(.live) .hud{display:none}
+.scroll-cue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-family:var(--mono);font-size:18px;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{50%{transform:translate(-50%,8px)}}
+.fn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+.gif{position:relative;background:#e4e4ee;border-radius:6px}
+.gif img{aspect-ratio:3/4;object-fit:cover}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px}
+.steps .wide{grid-column:1/-1}
+.loader{position:absolute;right:clamp(20px,4vw,56px);bottom:32px;width:160px;font:400 10px var(--mono);letter-spacing:.18em;color:var(--mute);transition:opacity .5s}
+.loader i{display:block;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s;margin-bottom:8px}
+.loader.done{opacity:0;pointer-events:none}
+.day-stage h1 .logo{display:block;height:clamp(38px,4.5vw,78px);width:auto}
+.logo-board{margin-top:36px;aspect-ratio:16/7;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#b9bcd6,#dfe1ee)}
+.logo-board img{width:min(56%,640px);height:auto}
+.cmf-board{border-radius:6px;overflow:hidden;background:#111114;color:#fff}
+.cmf-bar{display:flex;align-items:center;justify-content:center;gap:16px;height:clamp(84px,9vw,140px);font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--acc)}
+.cmf-bar img{height:clamp(22px,2.2vw,32px);width:auto}
+.cmf-t{position:relative;background:#222 center/cover no-repeat;padding:clamp(16px,2.2vw,28px);min-height:clamp(200px,24vw,340px)}
+.cmf-t.main{min-height:clamp(240px,30vw,500px)}
+.cmf-t small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--acc)}
+.cmf-t.acc small{color:#fff;opacity:.85}
+.cmf-t b{display:block;font-family:var(--mono);font-size:clamp(12px,1.1vw,15px);letter-spacing:.02em;margin-top:6px}
+.cmf-row{display:grid;grid-template-columns:2fr 1fr 1fr}
+.trail-grips{display:grid;grid-template-columns:640fr 631fr 649fr;margin-top:12px}
+.trail-grips img{min-width:0}
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px) 12px;margin-top:clamp(24px,4vw,48px)}
+.photo-grid figure{background:none;border-radius:0}
+.photo-grid img{aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.photo-grid + .trail-grips{margin-top:clamp(24px,4vw,48px)}
+@media(max-width:600px){.photo-grid{grid-template-columns:1fr}}
+.photo-grid.frame-pair img{aspect-ratio:831/965;object-fit:cover}
+#orange-pocket img{aspect-ratio:1;object-fit:cover}
+.day-stage{background:radial-gradient(ellipse,#ececf6,#c9c9dc)}
+.day-stage .hero-title{left:var(--pad)}
+.day-stage h1{margin:0}
+.day-stage .eyebrow,.day-stage p,.day-stage .hint{color:#23242a}
+.day-stage .eyebrow:before{display:none}
+figure{margin:0;overflow:hidden}
+figure img,.full img,.steps img{width:100%}
+.full,.frame-pair,.trail-grips,.cmf-board{margin-top:36px}
+.photo-grid img,.gif,.cmf-board{border-radius:0}
+.cmf-head{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw}
+.cmf-head .plain{margin-top:24px}
+.cmf-board{--acc:#ff682b}
+.cmf-t{color:white}
+.trail-grips{display:grid;grid-template-columns:640fr 631fr 649fr}
+.trail-grips img{min-width:0}
+@media(max-width:820px){
+.fn,.steps,.cmf-head{grid-template-columns:1fr}
+.cmf-row{grid-template-columns:1fr 1fr}.cmf-row>:first-child{grid-column:1/-1}
+.hud{left:0;right:0;justify-content:center}.hud .hint{display:none}
+.hud button{padding:10px 9px;letter-spacing:.03em}
+.hero-title{bottom:106px}.scroll-cue{display:none}
+}
+@media(max-width:660px){
+.trail-grips{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.trail-grips img{flex:0 0 84%;width:84%;aspect-ratio:640/1080;object-fit:cover;scroll-snap-align:start}
+}
+@media(max-width:440px){header.site .brand{font-size:11px;letter-spacing:.04em}header.site nav.main{font-size:10px;letter-spacing:.07em}}
+
+.day-stage .hud button:not(.on),.day-stage .scroll-cue{color:#16161a}
+.day-stage .hud button.on{color:white}

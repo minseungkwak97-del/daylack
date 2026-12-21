@@ -3,17 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DayLack · 일상 백팩을 산으로 데려가는 프레임</title>
+<title>DayLack · Adjustable Backpack Frame</title>
 <meta name="description" content="DayLack: 평소 쓰던 백팩을 그대로 올려 높이를 조절하고, 바퀴로 굴리고, 앉을 수도 있는 백팩 프레임 콘셉트.">
 <meta property="og:title" content="DayLack · Product Design">
 <meta property="og:description" content="일상 백팩 그대로, 산행까지. 높이 조절 · 바퀴 · 착석 3모드 백팩 프레임.">
 <meta property="og:image" content="img/key.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;700&family=Work+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="js/theme.js"></script>
-<link rel="stylesheet" href="css/style.css?v=portfolio-nav-1">
+<link rel="stylesheet" href="css/portfolio.css">
+<link rel="stylesheet" href="css/motion.css?v=view">
+<script>
+/* 모션: reduced-motion 이면 켜지 않는다. 4초 안에 라이브러리가 안 뜨면 기존 reveal 로 복귀 */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("m-pre");
+setTimeout(function(){if(!window.__motionReady)document.documentElement.classList.remove("m-pre")},4000)}
+</script>
+<link rel="stylesheet" href="css/daylack.css?v=1">
 </head>
-<body>
+<body class="zmo-page">
 <header class="site">
   <a class="brand" href="https://minseungkwak97-del.github.io/zmo-gamepad/" aria-label="Minseung Kwak portfolio home">MINSEUNG <b>KWAK</b></a>
   <nav class="main" aria-label="Portfolio">
@@ -25,7 +32,7 @@
 
 <main id="top">
   <!-- HERO · 3D -->
-  <section class="hero" id="stage">
+  <section class="day-stage" id="stage">
     <canvas id="gl" aria-label="DayLack 3D 모델 — 드래그하면 회전합니다"></canvas>
     <img class="hero-fallback" src="img/product.jpg" alt="DayLack 프레임 제품 컷">
     <div class="loader" id="loader" aria-hidden="true"><i></i><span>LOADING 3D</span></div>
@@ -36,10 +43,10 @@
     </div>
     <div class="hud">
       <div class="hud-modes" role="group" aria-label="3D 보기 모드">
-        <button data-mode="rotate" class="on">회전</button>
-        <button data-mode="height">높이 조절</button>
-        <button data-mode="fold">접기</button>
-        <button data-mode="explode">분해</button>
+        <button data-mode="rotate" class="on">Rotate</button>
+        <button data-mode="height">Height</button>
+        <button data-mode="fold">Fold</button>
+        <button data-mode="explode">Explode</button>
       </div>
       <span class="hint" id="mode-label"></span><span class="hint">DRAG · SCROLL</span>
     </div>
@@ -48,7 +55,7 @@
 
   <!-- 01 PROBLEM -->
   <section class="block" id="problem">
-    <div class="wrap">
+    <div class="wrap nar">
       <div class="split">
         <figure class="reveal"><img src="img/c_problem.jpg" alt="이동 중, 가방을 내려놓음, 물건을 꺼냄 — 가방 사용자의 공통 장면" loading="lazy"></figure>
         <div class="reveal">
@@ -62,23 +69,18 @@
 
   <!-- 02 CONCEPT -->
   <section class="block band" id="concept">
-    <div class="wrap">
+    <div class="wrap nar">
       <div class="label reveal">02 · Concept</div>
       <h2 class="reveal">Keep your bag.<br>Add the frame.</h2>
+      <p class="reveal">평소 쓰는 백팩을 접힌 좌판 위에 올리고 두 줄의 웨빙으로 고정합니다. 프레임을 등 쪽에서 보면 양옆 레일에서 골반 쪽으로 휘어진 손잡이가 보입니다.</p>
       <figure class="full reveal"><img src="img/c_conditions.jpg" alt="높이 조절, 빠른 정리·수납, 이동 지원 사례 사진" loading="lazy"></figure>
-      <ol class="conds">
-        <li class="reveal"><b>01</b><h3>높이 조절</h3></li>
-        <li class="reveal"><b>02</b><h3>빠른 수납</h3></li>
-        <li class="reveal"><b>03</b><h3>이동 · 휴식</h3></li>
-      </ol>
+
       <div class="photo-grid frame-pair" id="frame-pair">
         <figure class="reveal">
           <img src="img/frame-back.webp" alt="등판 양쪽 레일에서 골반 쪽으로 휘어지는 은색 손잡이" width="806" height="965" loading="lazy">
-          <figcaption>Harness side</figcaption>
         </figure>
         <figure class="reveal">
           <img src="img/frame-front.webp" alt="반대편에서 본 손잡이와 백팩 고정 웨빙, 접힌 좌판" width="831" height="965" loading="lazy">
-          <figcaption>Pack side</figcaption>
         </figure>
       </div>
     </div>
@@ -86,38 +88,35 @@
 
   <!-- 03 FUNCTION · GIF -->
   <section class="block" id="function">
-    <div class="wrap">
+    <div class="wrap nar">
       <div class="label reveal">03 · Key Function</div>
       <h2 class="reveal">Lift it. Roll it. Fold it.</h2>
+      <p class="reveal">골반 옆 손잡이로 받침대의 높이를 세 단계로 조절하도록 설계했습니다. 평지에서는 바퀴를 달아 끌고, 쉴 때는 백팩과 바퀴를 분리한 뒤 좌판과 앞다리를 펼칩니다.</p>
       <div class="fn reveal">
-        <figure class="gif" data-src="gif/height.gif?v=12"><img src="img/low.jpg" alt="높이 조절 애니메이션" loading="lazy"><figcaption><b>A</b> 높이 3단 조절</figcaption></figure>
-        <figure class="gif" data-src="gif/wheels.gif?v=12"><img src="img/cart.jpg" alt="바퀴 모드 애니메이션" loading="lazy"><figcaption><b>B</b> 바퀴 장착</figcaption></figure>
-        <figure class="gif" data-src="gif/fold.gif?v=2"><img src="img/fold.jpg" alt="의자를 접어 레일을 따라 올리는 애니메이션" loading="lazy"><figcaption><b>C</b> 접어서 4단 리프트</figcaption></figure>
+        <figure class="gif" data-src="gif/height.gif?v=12"><img src="img/low.jpg" alt="높이 조절 애니메이션" loading="lazy"></figure>
+        <figure class="gif" data-src="gif/wheels.gif?v=12"><img src="img/cart.jpg" alt="바퀴 모드 애니메이션" loading="lazy"></figure>
+        <figure class="gif" data-src="gif/fold.gif?v=2"><img src="img/fold.jpg" alt="의자를 접어 레일을 따라 올리는 애니메이션" loading="lazy"></figure>
       </div>
     </div>
   </section>
 
   <!-- 04 IN USE -->
   <section class="block band" id="use">
-    <div class="wrap">
+    <div class="wrap nar">
       <div class="label reveal">04 · In Use</div>
       <h2 class="reveal">On the trail</h2>
       <div class="photo-grid">
         <figure class="reveal">
           <img src="img/wheels.jpg" alt="DayLack을 메고 산길을 오르는 모습" loading="lazy">
-          <figcaption>On the trail</figcaption>
         </figure>
         <figure class="reveal">
-          <img src="img/loaded.jpg" alt="웨빙으로 백팩을 프레임에 고정한 모습" loading="lazy">
-          <figcaption>Pack mounted</figcaption>
+          <img src="img/loaded-grip.webp" alt="백팩을 고정한 프레임과 어깨끈 쪽으로 뻗은 은색 손잡이" loading="lazy">
         </figure>
         <figure class="reveal">
           <img src="img/move.jpg" alt="프레임 하단에 바퀴를 장착한 모습" loading="lazy">
-          <figcaption>Rolling mode</figcaption>
         </figure>
         <figure class="reveal">
           <img src="img/seat.jpg" alt="좌판을 펼친 DayLack 프레임" loading="lazy">
-          <figcaption>Seat mode</figcaption>
         </figure>
       </div>
       <figure class="trail-grips reveal" id="trail-grips" tabindex="0" aria-label="DayLack 산행 착용 장면 세 컷">
@@ -130,32 +129,32 @@
 
   <!-- 05 PROCESS -->
   <section class="block" id="process">
-    <div class="wrap">
+    <div class="wrap nar">
       <div class="label reveal">05 · Process</div>
       <h2 class="reveal">From sketch to structure</h2>
       <div class="steps">
-        <figure class="reveal wide"><img src="img/c_thumbs.jpg" alt="썸네일 스케치" loading="lazy"><figcaption><b>Ideation</b></figcaption></figure>
-        <figure class="reveal"><img src="img/c_sketch1.jpg" alt="프레임 구조 스케치" loading="lazy"><figcaption><b>Sketch</b></figcaption></figure>
-        <figure class="reveal"><img src="img/c_sketch2.jpg" alt="엘리베이터 레일 스케치" loading="lazy"><figcaption><b>Sketch</b></figcaption></figure>
-        <figure class="reveal wide"><img src="img/c_modeling.jpg" alt="Rhino 모델링" loading="lazy"><figcaption><b>Modeling</b></figcaption></figure>
-        <figure class="reveal wide"><img src="img/c_mockup.jpg" alt="소프트 목업" loading="lazy"><figcaption><b>Mockup</b></figcaption></figure>
+        <figure class="reveal wide"><img src="img/c_thumbs.jpg" alt="썸네일 스케치" loading="lazy"></figure>
+        <figure class="reveal"><img src="img/c_sketch1.jpg" alt="프레임 구조 스케치" loading="lazy"></figure>
+        <figure class="reveal"><img src="img/c_sketch2.jpg" alt="엘리베이터 레일 스케치" loading="lazy"></figure>
+        <figure class="reveal wide"><img src="img/c_modeling.jpg" alt="Rhino 모델링" loading="lazy"></figure>
+        <figure class="reveal wide"><img src="img/c_mockup.jpg" alt="소프트 목업" loading="lazy"></figure>
       </div>
     </div>
   </section>
 
   <!-- 06 CMF -->
   <section class="block band" id="detail">
-    <div class="wrap">
+    <div class="wrap nar">
       <div class="cmf-head">
         <div class="reveal">
           <div class="label">06 · CMF</div>
-          <h2>색 · 재질 · 마감</h2>
+          <h2>Color, material, finish</h2>
           <p>주황색 지퍼 끈과 버클, 조절 버튼이 짙은 회색 원단 위에서 손이 닿을 위치를 알려줍니다.</p>
           <ul class="plain">
-          <li>프레임 50% <span>새틴 실버 아노다이징 알루미늄</span></li>
-          <li>등판 35% <span>그래파이트 3D 에어 메쉬</span></li>
-          <li>시트 10% <span>슬레이트 립스탑 텐션 원단</span></li>
-          <li>포인트 5% <span>시그널 오렌지 지퍼 끈 · 버클 · 버튼</span></li>
+          <li>Main 50% <span>Satin Silver Anodized Aluminum</span></li>
+          <li>Sub 35% <span>Graphite 3D Air Mesh</span></li>
+          <li>Sub 10% <span>Slate Ripstop Fabric</span></li>
+          <li>Sub 5% <span>Signal Orange Accents</span></li>
           </ul>
         </div>
         <figure class="reveal" id="orange-pocket">
@@ -164,64 +163,62 @@
       </div>
       <div class="cmf-board reveal">
         <div class="cmf-bar"><img src="img/logo-white.svg" alt="DayLack"><span>CMF</span></div>
-        <div class="cmf-t main" style="background-image:url(img/cmf_alu.jpg?v=1)"><small>프레임 · 50%</small><b>새틴 실버 아노다이징 알루미늄</b></div>
+        <div class="cmf-t main" style="background-image:url(img/cmf_alu.jpg?v=1)"><small>Frame · 50%</small><b>Satin Silver Anodized Aluminum</b></div>
         <div class="cmf-row">
-          <div class="cmf-t" style="background-image:url(img/cmf_mesh.jpg?v=1)"><small>등판 · 35%</small><b>그래파이트 3D 에어 메쉬</b></div>
-          <div class="cmf-t" style="background-image:url(img/cmf_web.jpg?v=1)"><small>시트 · 10%</small><b>슬레이트 립스탑 원단</b></div>
-          <div class="cmf-t acc" style="background-image:url(img/cmf_orange.jpg?v=2)"><small>포인트 · 5%</small><b>시그널 오렌지</b></div>
+          <div class="cmf-t" style="background-image:url(img/cmf_mesh.jpg?v=1)"><small>Back panel · 35%</small><b>Graphite 3D Air Mesh</b></div>
+          <div class="cmf-t" style="background-image:url(img/cmf_web.jpg?v=1)"><small>Seat · 10%</small><b>Slate Ripstop Fabric</b></div>
+          <div class="cmf-t acc" style="background-image:url(img/cmf_orange.jpg?v=2)"><small>Accent · 5%</small><b>Signal Orange</b></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 07 DETAIL -->
-  <section class="block" id="detail-photo">
-    <div class="wrap">
-      <div class="label reveal">07 · Detail</div>
-      <h2 class="reveal">Knob &amp; pocket</h2>
-      <div class="photo-grid">
-        <figure class="reveal">
-          <img src="img/knob.jpg" alt="조절 노브와 지퍼 포켓" loading="lazy">
-          <figcaption>Adjustment &amp; pocket</figcaption>
-        </figure>
-        <figure class="reveal">
-          <img src="img/06-Hinge.webp" alt="은색 힌지와 좌판 원단의 연결부" loading="lazy">
-          <figcaption>Seat hinge</figcaption>
-        </figure>
-        <figure class="reveal">
-          <img src="img/09-Webbing.webp" alt="가방 고정 웨빙과 버클" loading="lazy">
-          <figcaption>Retention buckle</figcaption>
-        </figure>
-        <figure class="reveal">
-          <img src="img/10-Tread.webp" alt="프레임 하단의 탈착식 바퀴" loading="lazy">
-          <figcaption>Removable wheel</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
 
-  <!-- 08 IDENTITY -->
-  <section class="block band" id="identity">
-    <div class="wrap">
-      <div class="label reveal">08 · Identity</div>
+  <section class="block" id="identity">
+    <div class="wrap nar">
+      <div class="label reveal">07 · Identity</div>
       <h2 class="reveal">Logo</h2>
       <div class="logo-board reveal"><img src="img/logo-white.svg" alt="DayLack 로고"></div>
     </div>
   </section>
 
-  <section class="block credit">
-    <div class="wrap">
-      <p class="note">제품디자인기본2 개인 콘셉트 디자인 · 곽민승. 일부 이미지는 AI 도구로 제작했습니다.</p>
+  <section class="block band" id="detail-photo">
+    <div class="wrap nar">
+      <div class="label reveal">08 · Structure</div>
+      <h2 class="reveal">Structure</h2>
+      <div class="photo-grid">
+        <figure class="reveal">
+          <img src="img/knob.jpg" alt="조절 노브와 지퍼 포켓" loading="lazy">
+        </figure>
+        <figure class="reveal">
+          <img src="img/06-Hinge.webp" alt="은색 힌지와 좌판 원단의 연결부" loading="lazy">
+        </figure>
+        <figure class="reveal">
+          <img src="img/09-Webbing.webp" alt="가방 고정 웨빙과 버클" loading="lazy">
+        </figure>
+        <figure class="reveal">
+          <img src="img/10-Tread.webp" alt="프레임 하단의 탈착식 바퀴" loading="lazy">
+        </figure>
+      </div>
     </div>
   </section>
+
+
+  <section class="block credit">
+    <div class="wrap nar">
+      <p class="note">2026년 제품디자인기본2 수업에서 곽민승이 진행한 개인 콘셉트 디자인입니다. 일부 이미지와 손잡이 합성에 AI 도구를 사용했습니다. 착석 하중과 잠금 성능은 실물 검증 전입니다.</p>
+    </div>
+  </section>
+  <div class="wrap"><div class="pager"><a href="https://minseungkwak97-del.github.io/zmo-gamepad/works.html">← WORKS</a><a href="https://minseungkwak97-del.github.io/zmo-gamepad/contact.html">CONTACT →</a></div></div>
 </main>
 
-<footer class="site"><span>© 2026 Minseung Kwak</span><nav aria-label="Portfolio"><a href="https://minseungkwak97-del.github.io/zmo-gamepad/">HOME</a> / <a href="https://minseungkwak97-del.github.io/zmo-gamepad/works.html">WORKS</a> / <a href="https://minseungkwak97-del.github.io/zmo-gamepad/zmo.html">ZMO</a></nav></footer>
-
+<footer class="site"><span>© 2026 Minseung Kwak</span><span>Product Design Fundamentals II · Final Assignment</span></footer>
+<script src="js/main.js?v=gif-only"></script>
+<script src="js/portfolio.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/motion.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="js/viewer.js?v=12"></script>
 </body>

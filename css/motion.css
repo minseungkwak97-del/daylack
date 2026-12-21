@@ -1,0 +1,87 @@
+/* ZMO portfolio · quiet motion layer (GSAP + Lenis) */
+
+/* ---- 로딩 중: 기존 CSS reveal 대신 GSAP이 처리한다 (head의 m-pre 플래그가 있을 때만) ---- */
+.m-pre .reveal{transition:none;transform:none}
+.m-pre .reveal.in{opacity:0}
+
+/* 제목 한 줄씩 올라오기 */
+.ml{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.mi{display:block;will-change:transform}
+
+/* ---- 헤더: 흰 그라데이션 제거, 어두운 이미지 위에서만 밝은 글자 ---- */
+/* 밝은 본문 위: 반투명 흰 바(본문 글자와 겹치지 않게) / 어두운 이미지 위나 맨 위: 바 없음 */
+header.site{background:none;transition:transform .55s cubic-bezier(.2,.7,.2,1),background-color .4s ease,backdrop-filter .4s ease}
+body:not(.at-top):not(.hdr-dark-l):not(.hdr-dark-r):not(.on-dark) header.site{background:var(--header-scrolled, rgba(255,255,255,.96));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+/* 자동으로 흐르는 슬라이더: 양끝에서 글자와 이미지가 날것으로 잘려 보이지 않도록 가장자리를 부드럽게 */
+.track.auto{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%)}
+/* 아래로 스크롤하면 숨고, 위로 스크롤하면 다시 나타난다 */
+body.hdr-hide header.site{transform:translateY(-110%)}
+header.site:focus-within{transform:none}
+header.site .brand,header.site nav.main a{transition:color .4s ease}
+body.hdr-dark-l .brand{color:#fff}
+body.hdr-dark-r nav.main a{color:#c9c9c9}
+body.hdr-dark-r nav.main a:hover,body.hdr-dark-r nav.main a[aria-current="page"]{color:#fff}
+
+/* 긴 한 줄 주석이 화면 끝까지 늘어나지 않게 */
+.note{max-width:62em}
+
+/* ---- Lenis ---- */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+.lenis.lenis-smooth iframe{pointer-events:auto}
+
+/* ---- 내비게이션: 왼쪽에서 그어지고 오른쪽으로 사라지는 밑줄 ---- */
+nav.main a:not([aria-current="page"])::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:right;transition:transform .6s cubic-bezier(.2,.7,.2,1)
+}
+nav.main a:not([aria-current="page"]):hover::after{transform:scaleX(1);transform-origin:left}
+
+/* ---- 호버: 마우스가 있는 환경에서만, 아주 미세하게 ---- */
+@media (hover:hover) and (pointer:fine){
+  /* 카드: 위로 뜨지 않고 이미지만 천천히 */
+  .card{transition:border-color .6s}
+  .card:hover{transform:none}
+  .card .thumb img{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+  .grid:has(.card:hover) .card:not(:hover){opacity:.55}
+  .card{transition:border-color .6s,opacity .6s}
+
+  /* WORKS 대표 컷: 가리킨 이미지는 그대로, 나머지는 살짝 흐려진다 */
+  .feature img{transition:opacity .8s ease,filter .8s ease}
+  .feature:hover img{opacity:.7}
+  .feature:hover img:hover{opacity:1}
+
+  /* 캡션 링크: 화살표만 살짝 이동 */
+  .cap a,.pager a{transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s}
+  .cap a:hover{transform:translateX(4px)}
+  .pager a:first-child:hover{transform:translateX(-4px)}
+  .pager a:last-child:hover{transform:translateX(4px)}
+}
+
+/* ---- 페이지 전환 (reduced-motion 이면 m-pre 가 없어 적용되지 않는다) ---- */
+@keyframes m-in{from{opacity:0}to{opacity:1}}
+.m-pre body{animation:m-in .8s cubic-bezier(.2,.7,.2,1) both}
+html.m-leaving body{opacity:0;transition:opacity .45s ease;animation:none;pointer-events:none}
+
+/* ---- 커서 ---- */
+.m-cursor{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;mix-blend-mode:difference;opacity:0;transition:opacity .3s}
+.m-cursor.on{opacity:1}
+.m-cursor i{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#fff;border:1px solid transparent;transform:translate(-50%,-50%);
+  transition:width .5s cubic-bezier(.2,.7,.2,1),height .5s cubic-bezier(.2,.7,.2,1),background .4s,border-color .4s}
+.m-cursor b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:600 11px/1 "Work Sans",sans-serif;letter-spacing:.2em;color:#111;opacity:0;transition:opacity .3s}
+.m-cursor.link i{width:40px;height:40px;background:transparent;border-color:#fff}
+.m-cursor.view{mix-blend-mode:normal}
+.m-cursor.view i{width:88px;height:88px;background:var(--accent)}
+.m-cursor.view b{color:var(--on-accent, var(--bg));opacity:1}
+html.m-cur-view,html.m-cur-view *{cursor:none!important}
+.m-cursor:not(.view):not(.link) i{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .m-cursor{display:none}
+  .ml,.mi{overflow:visible;transform:none!important}
+  nav.main a::after{transition:none}
+  .feature img,.card,.card .thumb img,.cap a,.pager a{transition:none}
+}
